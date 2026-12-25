@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Release build
+        run: cargo build --release
+      - name: Compute SHA-256
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash target/release/nztool_oar_base.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  nztool_oar_base.exe" | Out-File -Encoding ascii nztool_oar_base.exe.sha256
+          Copy-Item target/release/nztool_oar_base.exe nztool_oar_base.exe
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $notes = "MIT base of Nztool OAR: Rust and egui foundation only, no Nztool features. Placeholder window, tabs, theme and config for building your own tool. Windows exe, generic CPU. SHA-256 in nztool_oar_base.exe.sha256."
+          gh release create $env:GITHUB_REF_NAME nztool_oar_base.exe nztool_oar_base.exe.sha256 --title "nztool_oar_base $env:GITHUB_REF_NAME" --notes $notes
