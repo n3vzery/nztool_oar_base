@@ -1,0 +1,23 @@
+[package]
+name = "nztool_oar_base"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "A stripped MIT base derived from Nztool OAR: window, theme, tabs and config, no features."
+default-run = "nztool_oar_base"
+
+[dependencies]
+eframe = "0.29"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[[bin]]
+name = "nztool_oar_base"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+panic = "abort"
+strip = true
